@@ -16,10 +16,39 @@ const model = new ChatOpenAI({
     apiKey: "llama-cpp"
 })
 
-app.post('/api/chat', async(req, res) => {
-    const {prompt} = req.body
-    const response = await model.invoke(prompt)
-    return res.json(response)
+const streamData = async (res, prompt) => {
+    res.setHeader("Content-type", "text/plain; charset-utf-8")
+    res.setHeader("Transfer-Encoding", "chunked")
+    const model = new ChatOpenAI({
+        model: 'glm',
+        temperature: 0.9,
+        streaming: true,
+        configuration: {
+            baseURL: "http://localhost:8080/v1"
+        },
+        callbacks: [
+            {
+                handleLLMNewToken: async (token) => {
+                    res.write(token)
+                }
+            },
+            {
+                handleLLMEnd: async() => {
+                    res.end()
+                }
+            }
+        ],
+        apiKey: ""
+    })
+    // const chain = prompt.pipe(model)
+    await model.invoke(prompt)
+}
+
+app.post('/api/chat', async (req, res) => {
+    const { prompt } = req.body
+    return streamData(res, prompt)
+    // const response = await model.invoke(prompt)
+    // return res.json(response)
 })
 
 
