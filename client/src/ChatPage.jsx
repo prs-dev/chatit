@@ -1,8 +1,12 @@
-import React from 'react'
+import ChatDisplay from "./ChatDisplay"
+import ChatInput from "./ChatInput"
 
 const ChatPage = () => {
   return (
-    <div>ChatPage</div>
+    <div>
+      <ChatDisplay />
+      <ChatInput />
+    </div>
   )
 }
 

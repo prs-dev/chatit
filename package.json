@@ -4,7 +4,8 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "start": "nodemon"
+    "start": "nodemon",
+    "client": "npm run dev --prefix client"
   },
   "keywords": [],
   "author": "",
