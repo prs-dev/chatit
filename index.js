@@ -1,5 +1,6 @@
 import { ChatOpenAI } from '@langchain/openai'
 import { PromptTemplate } from '@langchain/core/prompts'
+import {AIMessage, HumanMessage} from '@langchain/core/messages'
 
 import express from 'express'
 
@@ -11,6 +12,10 @@ const streamBetter = async (res, prompt) => {
     // this function will send reasoning data as well
 
     res.setHeader("Content-Type", "text/plain")
+
+    const chatHistory = [
+        new HumanMessage('My favorite drink is cola.')
+    ]
   
     const model = new ChatOpenAI({
         configuration: {
@@ -24,7 +29,7 @@ const streamBetter = async (res, prompt) => {
                 // * note that if you remove any check whether if(reasoningContent) or if(token), it crashes, i think because there is something else too when these both does not exits, some unknown value that causes JSON.parse to not work
                 handleLLMNewToken: async (token, idx, id, parent, tags, fields) => {
                     const reasoningContent = fields.chunk.message.additional_kwargs.reasoning_content
-                
+                    // const answer = [] //not required, it outputs final chunk after stream
                     if (reasoningContent) {
                         res.write(JSON.stringify({
                             type: "reasoning",
@@ -36,8 +41,9 @@ const streamBetter = async (res, prompt) => {
                             type: "answer",
                             content: token
                         }))
+                        // answer.push(token)
                     }
-            
+                    // return answer
                 }
             },
             {
@@ -47,7 +53,13 @@ const streamBetter = async (res, prompt) => {
         ]
     })
    
-    await model.invoke(prompt)
+    chatHistory.push(new HumanMessage(prompt))
+
+    const response = await model.invoke(chatHistory)
+
+    chatHistory.push(new AIMessage(response.content))
+
+    console.log("chat", chatHistory)
 }
 
 app.post('/api/chat', async (req, res) => {
