@@ -6,10 +6,11 @@ const ChatPage = () => {
     const [body, setBody] = useState('')
     const [think, setThink] = useState('')
     const [text, setText] = useState('')
+    const [chat, setChat] = useState([])
   return (
     <div>
-      <ChatDisplay body={body} text={text} think={think}/>
-      <ChatInput setBody={setBody} text={text} setText={setText} setThink={setThink}/>
+      <ChatDisplay body={body} text={text} think={think} chat={chat}/>
+      <ChatInput setBody={setBody} text={text} setText={setText} setThink={setThink} setChat={setChat}/>
     </div>
   )
 }

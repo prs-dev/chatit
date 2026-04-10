@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 
-const ChatInput = ({setBody, text, setText, setThink}) => {
+const ChatInput = ({setBody, text, setText, setThink, setChat}) => {
   // const [chat, setChat] = useState([])
   const handleChat = async() => {
     setBody('')
