@@ -4,8 +4,8 @@ import Test from './Test'
 
 const App = () => {
   return (
-    // <div><ChatPage /></div>
-    <div><Test /></div>
+    <div><ChatPage /></div>
+    // <div><Test /></div>
   )
 }
 

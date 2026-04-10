@@ -1,37 +1,47 @@
-import React from 'react'
+import Markdown from 'react-markdown'
 
-const ChatDisplay = ({body, text}) => {
-  return (
-    <div style={{
-        display: "flex",
-        flexDirection: "column",
-        gap: "10px",
-        padding: "10px"
-    }}>
+const ChatDisplay = ({ body, text, think }) => {
+    return (
         <div style={{
             display: "flex",
+            flexDirection: "column",
             gap: "10px",
-            alignItems: "center"
+            padding: "10px"
         }}>
-            <span style={{
-                fontSize: "20px",
-                fontWeight: "bold"
-            }}>User</span>
-            <p>{text ? text : "no user text available"}</p>
+            <div style={{
+                display: "flex",
+                gap: "10px",
+                alignItems: "center"
+            }}>
+                <span style={{
+                    fontSize: "20px",
+                    fontWeight: "bold"
+                }}>User</span>
+                <p>{text ? text : "..."}</p>
+            </div>
+            <div style={{
+                display: "flex",
+                gap: "30px",
+                alignItems: "center"
+            }}>
+                <span style={{
+                    fontSize: "20px",
+                    fontWeight: "bold"
+                }}>AI</span>
+                <div style={{
+                    display: "flex",
+                    flexDirection: 'column',
+                    gap: "10px"
+                }}>
+                    {think && <div>
+                        {!body && <h2>Thinking...</h2>}
+                        <div style={{fontSize: '14px', fontWeight: "300"}}><Markdown>{think}</Markdown></div>
+                    </div>}
+                    <div><Markdown>{body ? body : "..."}</Markdown></div>
+                </div>
+            </div>
         </div>
-        <div style={{
-            display: "flex",
-            gap: "10px", 
-            alignItems: "center"
-        }}>
-            <span style={{
-                fontSize: "20px",
-                fontWeight: "bold"
-            }}>AI</span>
-            <p>{body ? body : "no response available"}</p>
-        </div>
-    </div>
-  )
+    )
 }
 
 export default ChatDisplay

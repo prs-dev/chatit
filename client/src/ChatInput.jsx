@@ -1,9 +1,10 @@
 import React, { useState } from 'react'
 
-const ChatInput = ({setBody, text, setText}) => {
+const ChatInput = ({setBody, text, setText, setThink}) => {
   // const [chat, setChat] = useState([])
   const handleChat = async() => {
     setBody('')
+    setThink('')
     const res = await fetch('/api/chat', {
       body: JSON.stringify({prompt: text}),
       method: "post",
@@ -17,10 +18,12 @@ const ChatInput = ({setBody, text, setText}) => {
       const {value, done} = await reader.read()
       if(done) break
       const chunkValue = decoder.decode(value)
-      setBody(prev => prev + chunkValue)
+      const data = JSON.parse(chunkValue)
+      data.type === 'reasoning' ? setThink(prev => prev + data.content) : setBody(prev => prev + data.content)
+      // setBody(prev => prev + chunkValue)
       // setBody(prev => prev + value)
     }
-    console.log(res, body)
+    // console.log(res, body)
   }
   return (
     <div>
