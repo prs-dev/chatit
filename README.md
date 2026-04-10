@@ -1,1 +1,2 @@
 ### simple persistent chatbot for local glm4.7-flash since llama-cpp does not have persistent chat feature
+### v1 is done, it has backend chat history saving, means langchain will handle the string of chat, but need to upgrade to db, so that it persists
