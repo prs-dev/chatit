@@ -6,7 +6,9 @@ const ChatDisplay = ({ body, text, think }) => {
             display: "flex",
             flexDirection: "column",
             gap: "10px",
-            padding: "10px"
+            padding: "10px",
+            height: "calc(100vh - 100px)",
+            overflowY: "scroll"
         }}>
             <div style={{
                 display: "flex",

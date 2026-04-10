@@ -26,7 +26,7 @@ const ChatInput = ({setBody, text, setText, setThink}) => {
     // console.log(res, body)
   }
   return (
-    <div>
+    <div style={{position: "fixed", width: "100%", bottom: 0, padding: "10px"}}>
       <textarea style={{
         padding: '10px',
         width: '100%',
