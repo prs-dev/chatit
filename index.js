@@ -82,17 +82,17 @@ const randomId = () => {
 
 app.post('/api/chat', async (req, res) => {
     const headers = new Headers({
-        "Content-Type": "application/json",
+        "Content-Type": "text/plain",
         "Transfer-Encoding": "chunked"
     })
     res.setHeaders(headers)
     const { prompt } = req.body
     const chatSessionId = req.query.chat
-    // const chats = readDb()
-    // const chatHistory = chats?.filter(item => item.id === chatSessionId)[0]?.chats
-    // const langchainChatHistory = chatHistory?.map(item => item.user ? //converted to langchain format
-    //     new HumanMessage(item.user) :
-    //     new AIMessage(item.AI))
+    const chats = readDb()
+    const chatHistory = chats?.filter(item => item.id === chatSessionId)[0]?.chats
+    const langchainChatHistory = chatHistory?.map(item => item.user ? //converted to langchain format
+        new HumanMessage(item.user) :
+        new AIMessage(item.AI))
 
     // const answer = await model.stream(chatSessionId ?
     //     [...langchainChatHistory, new HumanMessage(prompt)]
@@ -100,17 +100,30 @@ app.post('/api/chat', async (req, res) => {
     const answer = await model.stream(chatSessionId ?
         [...langchainChatHistory, new HumanMessage(prompt)]
         : prompt)
+
+        let response = ""; //variable for AI response accumulation
+
     for await (let chunk of answer) {
-        const data = chunk?.additional_kwargs?.reasoning_content ? {
-            type: "reasoning",
-            content: chunk?.additional_kwargs?.reasoning_content
-        } : {
-            type: "answer",
-            content: chunk.content
+        // const data = chunk?.additional_kwargs?.reasoning_content ? {
+        //     type: "reasoning",
+        //     content: chunk?.additional_kwargs?.reasoning_content
+        // } : {
+        //     type: "answer",
+        //     content: chunk.content
+        // }
+        let data='';
+        if(chunk.additional_kwargs.reasoning_content) {
+            data = chunk.additional_kwargs.reasoning_content
+            res.write(JSON.stringify({type: "reasoning", content: data}))
+        }
+        if(chunk.content) {
+            data = chunk.content
+            res.write(JSON.stringify({type: "answer", content: data}))
+            response = response + chunk.content
         }
         // console.log(data)
         // res.write(chunk.additional_kwargs?.reasoning_content)
-        res.write(JSON.stringify(data))
+        // res.write(JSON.stringify(data))
     }
     // for await (let chunk of answer) {
     //     console.log(chunk)
@@ -118,31 +131,40 @@ app.post('/api/chat', async (req, res) => {
     // }
     // return 
 
-    // const chatId = randomId()
+    const chatId = randomId()
 
-    // const newChats = chatSessionId ? chats.map(chat => {
-    //     return chat.id === chatSessionId ?
-    //         {
-    //             ...chat,
-    //             chats: [...chat.chats, { user: prompt }, { AI: answer.content }]
-    //         }
-    //         : chat
-    // }) : [
-    //     ...chats,
-    //     {
-    //         id: chatId,
-    //         chats: [
-    //             {
-    //                 user: prompt
-    //             },
-    //             {
-    //                 AI: answer.content
-    //             }
-    //         ]
-    //     }
-    // ]
+    const newChats = chatSessionId ? chats.map(chat => {
+        return chat.id === chatSessionId ?
+            {
+                ...chat,
+                chats: [...chat.chats, { user: prompt }, { AI: response }]
+            }
+            : chat
+    }) : [
+        ...chats,
+        {
+            id: chatId,
+            chats: [
+                {
+                    user: prompt
+                },
+                {
+                    AI: response
+                }
+            ]
+        }
+    ]
 
-    // writeDb(newChats)
+    writeDb(newChats)
+    res.write(JSON.stringify(
+        {
+            msg: "chat updated",
+            chat: newChats.filter(item => chatSessionId
+                ? item.id === chatSessionId
+                : item.id === chatId)[0]
+        }
+    ))
+    return res.end()
     // return res.json({ msg: "chat updated", 
     //     chat: newChats.filter(item => chatSessionId 
     //     ? item.id === chatSessionId 
