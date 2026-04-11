@@ -6,7 +6,7 @@ import { useState } from 'react'
 const TestNew = () => {
     const [answer, setAnswer] = useState('')
     const [user, setUser] = useState('')
-    const [chatId, setChatId] = useState(null)
+    const [chatId, setChatId] = useState(null) //if it exists then it will be sent via the endpoint
     // const [think, setThink] = useState()
     const [chat, setChat] = useState([])
     const fetchChats = async() => {

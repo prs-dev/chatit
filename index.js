@@ -85,29 +85,23 @@ app.post('/api/chat', async (req, res) => {
     const chatSessionId = req.query.chat
     const chats = readDb()
     const chatHistory = chats?.filter(item => item.id === chatSessionId)[0]?.chats
-    const langchainChatHistory = chatHistory?.map(item => item.user ? new HumanMessage(item.user) : new AIMessage(item.AI)) //converted to langchain format
-    // console.log("chat_history", chatHistory, langchainChatHistory)
-    // return
-    const answer = await model.invoke(chatSessionId ? [...langchainChatHistory, new HumanMessage(prompt)] : prompt)
-    // console.log([...langchainChatHistory, new HumanMessage(prompt)])
-    const chatId = randomId()
+    const langchainChatHistory = chatHistory?.map(item => item.user ? //converted to langchain format
+        new HumanMessage(item.user) :
+        new AIMessage(item.AI))
 
-    //wrong - because objects can't store duplicate keys
-    // const newChats = chatSessionId ? chats.map(chat => {
-    //     return chat.id === chatSessionId ? {
-    //         ...chat,
-    //         user: prompt,
-    //         AI: answer.content
-    //     } : chat
-    // }) : [...chats, {
-    //     id: chatId,
-    //     user: prompt,
-    //     AI: answer.content
-    // }]
+    const answer = await model.invoke(chatSessionId ?
+        [...langchainChatHistory, new HumanMessage(prompt)]
+        : prompt)
+
+    const chatId = randomId()
 
     const newChats = chatSessionId ? chats.map(chat => {
         return chat.id === chatSessionId ?
-            { ...chat, chats: [...chat.chats, { user: prompt }, { AI: answer.content }] } : chat
+            {
+                ...chat,
+                chats: [...chat.chats, { user: prompt }, { AI: answer.content }]
+            }
+            : chat
     }) : [
         ...chats,
         {
@@ -124,11 +118,7 @@ app.post('/api/chat', async (req, res) => {
     ]
 
     writeDb(newChats)
-    // console.log("existingchat", existingChat)
     return res.json({ msg: "chat updated", chat: newChats.filter(item => chatSessionId ? item.id === chatSessionId : item.id === chatId)[0] })
-    // console.log("done")
-    // console.log("answer", answer, chatId)
-    // return streamBetter(res, prompt)
 
 })
 
