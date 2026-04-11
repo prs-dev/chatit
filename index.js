@@ -80,6 +80,11 @@ const randomId = () => {
     return crypto.randomUUID()
 }
 
+app.get('/api/all', (req, res) => {
+    const chats = readDb()
+    return res.status(200).json(chats)
+})
+
 app.post('/api/chat', async (req, res) => {
     const headers = new Headers({
         "Content-Type": "text/plain",
