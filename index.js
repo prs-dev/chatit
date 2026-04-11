@@ -1,6 +1,8 @@
 import { ChatOpenAI } from '@langchain/openai'
 import { PromptTemplate, ChatPromptTemplate, MessagesPlaceholder } from '@langchain/core/prompts'
 import { AIMessage, HumanMessage } from '@langchain/core/messages'
+import { readDb, writeDb } from './db.cjs'
+import crypto from 'node:crypto'
 
 import express from 'express'
 
@@ -12,7 +14,7 @@ const model = new ChatOpenAI({
     configuration: {
         baseURL: "http://localhost:8080/v1"
     },
-    streaming: true,
+    // streaming: true,
     apiKey: ''
 })
 
@@ -74,11 +76,66 @@ const model = new ChatOpenAI({
 //     console.log("chat", chatHistory, response)
 // }
 
+const randomId = () => {
+    return crypto.randomUUID()
+}
+
 app.post('/api/chat', async (req, res) => {
     const { prompt } = req.body
-    return streamBetter(res, prompt)
+    const chatSessionId = req.query.chat
+    const answer = await model.invoke(prompt)
+    const chats = readDb()
+    // const existingChat = chats.filter(item => item.id === chatSessionId)
+    // if (chats.length === 0) return res.json({ msg: "there is something wrong..." })
+    const chatId = randomId()
+
+    //wrong - because objects can't store duplicate keys
+    // const newChats = chatSessionId ? chats.map(chat => {
+    //     return chat.id === chatSessionId ? {
+    //         ...chat,
+    //         user: prompt,
+    //         AI: answer.content
+    //     } : chat
+    // }) : [...chats, {
+    //     id: chatId,
+    //     user: prompt,
+    //     AI: answer.content
+    // }]
+
+    const newChats = chatSessionId ? chats.map(chat => {
+        return chat.id === chatSessionId ? { ...chat, chats: [...chat.chats, { user: prompt }, { AI: answer.content }] } : chat
+    }) : [
+        ...chats,
+        {
+            id: chatId,
+            chats: [
+                {
+                    user: prompt
+                },
+                {
+                    AI: answer.content
+                }
+            ]
+        }
+    ]
+
+    writeDb(newChats)
+    // console.log("existingchat", existingChat)
+    // return res.json({msg: "chat created", id: chatId})
+    console.log("done")
+    // console.log("answer", answer, chatId)
+    // return streamBetter(res, prompt)
+
 })
 
 app.listen(5000, () => {
     console.log('server running on port 5000')
 })
+
+// const chat = readDb()
+
+// const newChat = [...chat, {
+//     user: 'testing writing to db'
+// }]
+
+// writeDb(newChat)

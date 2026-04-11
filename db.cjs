@@ -17,7 +17,8 @@ const readDb = () => {
             }
             // return chats
         }
-        return null
+        fs.writeFileSync(filePath, JSON.stringify([]), 'utf-8')
+        return []
     } catch (error) {
         console.log("error in reading db", error)
     }
@@ -29,6 +30,7 @@ const writeDb = (body) => {
             fs.writeFileSync(filePath, JSON.stringify(body), 'utf-8')
             return true
         }
+        // fs.writeFileSync(filePath, [])
     } catch (error) {
         console.log('error in writing file', error)
     }
