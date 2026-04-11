@@ -1,4 +1,5 @@
-// import React, { useState } from 'react'
+import React, { useState } from 'react'
+import { useChatContext } from './ChatContext'
 
 // const ChatInput = ({setBody, text, setText, setThink, setChat}) => {
 //   // const [chat, setChat] = useState([])
@@ -40,12 +41,25 @@
 
 // export default ChatInput
 
-import React from 'react'
 
 const ChatInput = () => {
-  return (
-    <div>ChatInput</div>
-  )
+    const {user, setUser, handleChat} = useChatContext()
+    return (
+        <div style={{ display: 'flex', gap: "10px", position: "fixed", width: "calc(100% - 200px)", bottom: 0, padding: "10px" }}>
+            <textarea style={{
+                padding: '10px',
+                width: '100%',
+                resize: 'none',
+                height: '60px'
+            }} name='input' value={user} onChange={e => setUser(e.target.value)} />
+            <button onClick={handleChat} style={{
+                padding: "5px 10px",
+                // border: "none",
+                // boxShadow: "2px 2px 2px rgba(0,0,0,.5)"
+            }}>Send</button>
+            {/* {body} */}
+        </div>
+    )
 }
 
 export default ChatInput

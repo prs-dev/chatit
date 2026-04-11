@@ -34,6 +34,8 @@
 
 import { useEffect } from 'react'
 import {useChatContext} from './ChatContext'
+import ChatDisplay from './ChatDisplay'
+import ChatInput from './ChatInput'
 
 const ChatPage = () => {
   const {getAllChats} = useChatContext()
@@ -41,7 +43,10 @@ const ChatPage = () => {
     getAllChats()
   }, [])
   return (
-    <div>ChatPage</div>
+    <div>
+      <ChatDisplay />
+      <ChatInput />
+    </div>
   )
 }
 

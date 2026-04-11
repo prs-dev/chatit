@@ -1,17 +1,51 @@
-import {useEffect, useState, createContext, useContext} from 'react'
+import { useEffect, useState, createContext, useContext } from 'react'
 
 export const ChatContext = createContext()
 
-export const ChatContextProvider = ({children}) => {
-  const [chats, setChats] = useState([])
-  const getAllChats = async() => {
-    const res = await fetch('/api/all') 
+export const ChatContextProvider = ({ children }) => {
+  const [chats, setChats] = useState([]) //all chats
+  const [answer, setAnswer] = useState('')
+  const [user, setUser] = useState('')
+  const [chatId, setChatId] = useState(null) //if it exists then it will be sent via the endpoint
+  const [think, setThink] = useState('')
+  const [chat, setChat] = useState([]) //single chat for that particular id
+  // const [stream, setStream] = useState('')
+  const handleChat = async () => {
+    setThink('')
+    setAnswer('')
+    const res = await fetch(`/api/chat${chatId ? "?chat=" + chatId : ''}`, {
+      method: 'post',
+      body: JSON.stringify({ prompt: user }),
+      headers: {
+        "content-type": "application/json"
+      }
+    })
+  
+    const reader = res.body.getReader()
+    const textDecoder = new TextDecoder()
+    while (true) {
+      const { value, done } = await reader.read()
+      if (done) break
+      const decodedValue = textDecoder.decode(value)
+      const data = JSON.parse(decodedValue)
+      // console.log(data)
+      if (data.type === "reasoning") setThink(prev => prev + data.content)
+      if (data.type === "answer") setAnswer(prev => prev + data.content)
+      if (data.chat) {
+        setChat(data?.chat?.chats)
+        setChatId(data?.chat?.id)
+      }
+    }
+  }
+
+  const getAllChats = async () => {
+    const res = await fetch('/api/all')
     const data = await res.json()
     setChats(data)
   }
 
   return (
-    <ChatContext.Provider value={{chats, getAllChats}}>
+    <ChatContext.Provider value={{ chats, getAllChats, handleChat, think, answer, chat, user, setUser }}>
       {children}
     </ChatContext.Provider>
   )

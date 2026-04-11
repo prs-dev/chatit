@@ -7,12 +7,12 @@ import Sidebar from './Sidebar'
 import ChatPage from './ChatPage'
 
 const App = () => {
-  const value = useChatContext()
-  console.log(value)
   return (
     // <div><TestNew /></div>
     // <div><Test /></div>
-    <div>
+    <div style={{
+      display: 'flex'
+    }}>
       <Sidebar />
       <ChatPage />
     </div>
