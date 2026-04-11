@@ -2,11 +2,26 @@ import ChatDisplay from "./ChatDisplay"
 import ChatInput from "./ChatInput"
 import { useState } from "react"
 
+const dummyChat = [
+  {
+    user: "hello"
+  },
+  {
+    AI: "hello user"
+  },
+  {
+    user: "testing chat"
+  },
+  {
+    AI: "why..."
+  }
+]
+
 const ChatPage = () => {
     const [body, setBody] = useState('')
     const [think, setThink] = useState('')
     const [text, setText] = useState('')
-    const [chat, setChat] = useState([])
+    const [chat, setChat] = useState(dummyChat)
   return (
     <div>
       <ChatDisplay body={body} text={text} think={think} chat={chat}/>
