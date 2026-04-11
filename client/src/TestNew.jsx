@@ -9,6 +9,7 @@ const TestNew = () => {
     const [chatId, setChatId] = useState(null) //if it exists then it will be sent via the endpoint
     // const [think, setThink] = useState()
     const [chat, setChat] = useState([])
+    const [stream, setStream] = useState('')
     const fetchChats = async() => {
         const res = await fetch(`/api/chat${chatId ? "?chat=" + chatId : ''}`, {
             method: 'post',
@@ -17,10 +18,18 @@ const TestNew = () => {
                 "content-type": "application/json"
             }
         })
-        const data = await res.json()
-        setChat(data?.chat?.chats)
-        setChatId(data?.chat?.id)
-        console.log("res", data)
+        // const data = await res.json()
+        // setChat(data?.chat?.chats)
+        // setChatId(data?.chat?.id)
+        // console.log("res", data)
+        const reader = res.body.getReader()
+        const textDecoder = new TextDecoder()
+        while(true) {
+            const {value, done} = await reader.read()
+            if(done) break
+            const decodedValue = textDecoder.decode(value)
+            console.log(JSON.parse(decodedValue))
+        }
     }
   return (
     <div>

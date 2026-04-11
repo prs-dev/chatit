@@ -81,44 +81,72 @@ const randomId = () => {
 }
 
 app.post('/api/chat', async (req, res) => {
+    const headers = new Headers({
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked"
+    })
+    res.setHeaders(headers)
     const { prompt } = req.body
     const chatSessionId = req.query.chat
-    const chats = readDb()
-    const chatHistory = chats?.filter(item => item.id === chatSessionId)[0]?.chats
-    const langchainChatHistory = chatHistory?.map(item => item.user ? //converted to langchain format
-        new HumanMessage(item.user) :
-        new AIMessage(item.AI))
+    // const chats = readDb()
+    // const chatHistory = chats?.filter(item => item.id === chatSessionId)[0]?.chats
+    // const langchainChatHistory = chatHistory?.map(item => item.user ? //converted to langchain format
+    //     new HumanMessage(item.user) :
+    //     new AIMessage(item.AI))
 
-    const answer = await model.invoke(chatSessionId ?
+    // const answer = await model.stream(chatSessionId ?
+    //     [...langchainChatHistory, new HumanMessage(prompt)]
+    //     : prompt)
+    const answer = await model.stream(chatSessionId ?
         [...langchainChatHistory, new HumanMessage(prompt)]
         : prompt)
-
-    const chatId = randomId()
-
-    const newChats = chatSessionId ? chats.map(chat => {
-        return chat.id === chatSessionId ?
-            {
-                ...chat,
-                chats: [...chat.chats, { user: prompt }, { AI: answer.content }]
-            }
-            : chat
-    }) : [
-        ...chats,
-        {
-            id: chatId,
-            chats: [
-                {
-                    user: prompt
-                },
-                {
-                    AI: answer.content
-                }
-            ]
+    for await (let chunk of answer) {
+        const data = chunk?.additional_kwargs?.reasoning_content ? {
+            type: "reasoning",
+            content: chunk?.additional_kwargs?.reasoning_content
+        } : {
+            type: "answer",
+            content: chunk.content
         }
-    ]
+        // console.log(data)
+        // res.write(chunk.additional_kwargs?.reasoning_content)
+        res.write(JSON.stringify(data))
+    }
+    // for await (let chunk of answer) {
+    //     console.log(chunk)
+    //     // process.stdout.write(chunk.content)
+    // }
+    // return 
 
-    writeDb(newChats)
-    return res.json({ msg: "chat updated", chat: newChats.filter(item => chatSessionId ? item.id === chatSessionId : item.id === chatId)[0] })
+    // const chatId = randomId()
+
+    // const newChats = chatSessionId ? chats.map(chat => {
+    //     return chat.id === chatSessionId ?
+    //         {
+    //             ...chat,
+    //             chats: [...chat.chats, { user: prompt }, { AI: answer.content }]
+    //         }
+    //         : chat
+    // }) : [
+    //     ...chats,
+    //     {
+    //         id: chatId,
+    //         chats: [
+    //             {
+    //                 user: prompt
+    //             },
+    //             {
+    //                 AI: answer.content
+    //             }
+    //         ]
+    //     }
+    // ]
+
+    // writeDb(newChats)
+    // return res.json({ msg: "chat updated", 
+    //     chat: newChats.filter(item => chatSessionId 
+    //     ? item.id === chatSessionId 
+    //     : item.id === chatId)[0] })
 
 })
 
