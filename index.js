@@ -80,6 +80,13 @@ const randomId = () => {
     return crypto.randomUUID()
 }
 
+app.get('/api/chat/:id', (req, res) => {
+    const chats = readDb()
+    const id = req.params.id
+    const selectedChat = chats.filter(item => item.id === id)[0]
+    return res.status(200).json(selectedChat)
+})
+
 app.get('/api/all', (req, res) => {
     const chats = readDb()
     return res.status(200).json(chats)

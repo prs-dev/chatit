@@ -40,11 +40,25 @@ export const ChatContextProvider = ({ children }) => {
     }
   }
 
+  const fetchActiveChat = async() => {
+    const res = await fetch(`/api/chat/${chatId}`)
+    const data = await res.json()
+    // console.log(data)
+    setChat(data.chats)
+  }
+
   useEffect(() => {
     if(chatId) {
       localStorage.setItem("chatId", chatId)
     }
   }, [chatId])
+
+  useEffect(() => {
+    if(chatId) {
+      fetchActiveChat()
+    }
+  }, [chatId])
+
 
   const getAllChats = async () => {
     const res = await fetch('/api/all')
@@ -53,7 +67,7 @@ export const ChatContextProvider = ({ children }) => {
   }
 
   return (
-    <ChatContext.Provider value={{ chats, getAllChats, handleChat, think, answer, chat, user, setUser }}>
+    <ChatContext.Provider value={{ chats, getAllChats, handleChat, think, answer, chat, user, setUser, setChatId }}>
       {children}
     </ChatContext.Provider>
   )
