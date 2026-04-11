@@ -6,7 +6,9 @@ export const ChatContextProvider = ({ children }) => {
   const [chats, setChats] = useState([]) //all chats
   const [answer, setAnswer] = useState('')
   const [user, setUser] = useState('')
-  const [chatId, setChatId] = useState(null) //if it exists then it will be sent via the endpoint
+  const [chatId, setChatId] = useState(() => {
+    if(localStorage.getItem("chatId")) return localStorage.getItem("chatId")
+  }) //if it exists then it will be sent via the endpoint
   const [think, setThink] = useState('')
   const [chat, setChat] = useState([]) //single chat for that particular id
   // const [stream, setStream] = useState('')
@@ -37,6 +39,12 @@ export const ChatContextProvider = ({ children }) => {
       }
     }
   }
+
+  useEffect(() => {
+    if(chatId) {
+      localStorage.setItem("chatId", chatId)
+    }
+  }, [chatId])
 
   const getAllChats = async () => {
     const res = await fetch('/api/all')
