@@ -1,10 +1,11 @@
 import React from 'react'
 import ChatPage from './ChatPage'
 import Test from './Test'
+import TestNew from './TestNew'
 
 const App = () => {
   return (
-    <div><ChatPage /></div>
+    <div><TestNew /></div>
     // <div><Test /></div>
   )
 }

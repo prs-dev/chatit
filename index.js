@@ -83,10 +83,13 @@ const randomId = () => {
 app.post('/api/chat', async (req, res) => {
     const { prompt } = req.body
     const chatSessionId = req.query.chat
-    const answer = await model.invoke(prompt)
     const chats = readDb()
-    // const existingChat = chats.filter(item => item.id === chatSessionId)
-    // if (chats.length === 0) return res.json({ msg: "there is something wrong..." })
+    const chatHistory = chats?.filter(item => item.id === chatSessionId)[0]?.chats
+    const langchainChatHistory = chatHistory?.map(item => item.user ? new HumanMessage(item.user) : new AIMessage(item.AI)) //converted to langchain format
+    // console.log("chat_history", chatHistory, langchainChatHistory)
+    // return
+    const answer = await model.invoke(chatSessionId ? [...langchainChatHistory, new HumanMessage(prompt)] : prompt)
+    console.log([...langchainChatHistory, new HumanMessage(prompt)])
     const chatId = randomId()
 
     //wrong - because objects can't store duplicate keys
@@ -103,7 +106,8 @@ app.post('/api/chat', async (req, res) => {
     // }]
 
     const newChats = chatSessionId ? chats.map(chat => {
-        return chat.id === chatSessionId ? { ...chat, chats: [...chat.chats, { user: prompt }, { AI: answer.content }] } : chat
+        return chat.id === chatSessionId ?
+            { ...chat, chats: [...chat.chats, { user: prompt }, { AI: answer.content }] } : chat
     }) : [
         ...chats,
         {
@@ -121,8 +125,8 @@ app.post('/api/chat', async (req, res) => {
 
     writeDb(newChats)
     // console.log("existingchat", existingChat)
-    // return res.json({msg: "chat created", id: chatId})
-    console.log("done")
+    return res.json({ msg: "chat updated", chat: newChats.filter(item => chatSessionId ? item.id === chatSessionId : item.id === chatId)[0] })
+    // console.log("done")
     // console.log("answer", answer, chatId)
     // return streamBetter(res, prompt)
 
