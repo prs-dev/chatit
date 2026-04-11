@@ -89,7 +89,7 @@ app.post('/api/chat', async (req, res) => {
     // console.log("chat_history", chatHistory, langchainChatHistory)
     // return
     const answer = await model.invoke(chatSessionId ? [...langchainChatHistory, new HumanMessage(prompt)] : prompt)
-    console.log([...langchainChatHistory, new HumanMessage(prompt)])
+    // console.log([...langchainChatHistory, new HumanMessage(prompt)])
     const chatId = randomId()
 
     //wrong - because objects can't store duplicate keys
