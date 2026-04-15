@@ -5,6 +5,7 @@ import React from 'react'
 import { useChatContext } from './ChatContext'
 import Sidebar from './Sidebar'
 import ChatPage from './ChatPage'
+import MarkdownTest from './MarkdownTest'
 
 const App = () => {
   return (
@@ -15,6 +16,7 @@ const App = () => {
     }}>
       <Sidebar />
       <ChatPage />
+      {/* <MarkdownTest /> */}
     </div>
   )
 }

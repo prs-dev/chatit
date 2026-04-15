@@ -115,7 +115,7 @@ const ChatDisplay = () => {
                             fontSize: "20px",
                             fontWeight: "bold"
                         }}>User</span>
-                        <p>{item?.user}</p>
+                        <p style={{lineHeight: "30px"}}>{item?.user}</p>
                     </div>}
                     {item.AI && <div style={{
                         display: "flex",
@@ -131,7 +131,7 @@ const ChatDisplay = () => {
                             flexDirection: 'column',
                             gap: "10px"
                         }}>
-                            <div><Markdown>{item?.AI}</Markdown></div>
+                            <div style={{lineHeight: "30px"}}><Markdown>{item?.AI}</Markdown></div>
                         </div>
                     </div>}
                 </>)}
