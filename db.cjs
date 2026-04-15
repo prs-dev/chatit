@@ -36,8 +36,18 @@ const writeDb = (body) => {
     }
 }
 
+const backupDb = () => {
+    if(dbExists) {
+        const data = readDb()
+        const backupPath = path.join(__dirname, "db.json.bak")
+        fs.writeFileSync(backupPath, JSON.stringify(data), 'utf-8')
+        return 'backup created'
+    }
+}
+
 module.exports = {
     readDb,
-    writeDb
+    writeDb,
+    backupDb
 }
 // console.log(dbExists())

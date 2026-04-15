@@ -1,7 +1,7 @@
 import { ChatOpenAI } from '@langchain/openai'
 import { PromptTemplate, ChatPromptTemplate, MessagesPlaceholder } from '@langchain/core/prompts'
 import { AIMessage, HumanMessage } from '@langchain/core/messages'
-import { readDb, writeDb } from './db.cjs'
+import { readDb, writeDb, backupDb } from './db.cjs'
 import crypto from 'node:crypto'
 
 import express from 'express'
@@ -93,6 +93,7 @@ app.get('/api/all', (req, res) => {
 })
 
 app.post('/api/chat', async (req, res) => {
+    backupDb()
     const headers = new Headers({
         "Content-Type": "text/plain",
         "Transfer-Encoding": "chunked"
